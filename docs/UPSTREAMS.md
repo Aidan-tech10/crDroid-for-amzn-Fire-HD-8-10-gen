@@ -2,9 +2,9 @@
 
 The Fire HD 8 (2020) is listed by the LineageOS device wiki as codename **onix**, model **KFONWI**, SoC **MT8168**, with Android 17 / LineageOS 24.0 support. This project uses the public LineageOS 24.0 device stack as the hardware baseline for a crDroid 17.0 port.
 
-## Pinned projects
+## Immutable source revisions
 
-All entries are pinned to the existing `lineage-24.0` branch in `manifests/onyx.xml`:
+The projects below are pinned to exact upstream commit IDs in `manifests/onyx.xml`, rather than floating branches:
 
 | Project | Local path | Purpose |
 |---|---|---|
@@ -15,7 +15,7 @@ All entries are pinned to the existing `lineage-24.0` branch in `manifests/onyx.
 | LineageOS/android_hardware_mediatek | hardware/mediatek | MediaTek hardware support |
 | LineageOS/android_kernel_amazon_mt8168 | kernel/amazon/mt8168 | MT8168 kernel source |
 
-The onix device tree depends on the common tree. The common tree declares the MediaTek SELinux, Amazon hardware, MediaTek hardware and MT8168 kernel dependencies. This local manifest makes those dependencies explicit.
+The onix device tree depends on the common tree. The common tree declares the MediaTek SELinux, Amazon hardware, MediaTek hardware and MT8168 kernel dependencies. This manifest makes those dependencies explicit and reproducible.
 
 ## Proprietary files
 
@@ -27,4 +27,4 @@ This is an upstream LineageOS 24.0 hardware stack, not a crDroid-maintained Onyx
 
 ## GSI is a separate target
 
-The Doze-off TrebleDroid repository remains the requested GSI reference. It is not a replacement for the Onyx device tree and does not provide a verified local manifest for this crDroid branch. This repository now has a device-targeted Onyx source lane; the generic GSI lane remains separate.
+The Doze-off TrebleDroid repository remains the requested GSI reference. It is not a replacement for the Onyx device tree and does not provide a verified local manifest for this crDroid branch. This repository has a device-targeted Onyx source lane; the generic GSI lane remains separate.
