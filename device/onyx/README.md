@@ -1,33 +1,46 @@
-# Amazon Fire HD 8 10th Gen — Onyx
+# Amazon Fire HD 8 10th Gen — Onyx / Onix
 
-| Item | Known project value |
+| Item | Value |
 |---|---|
 | Retail model | Fire HD 8 10th Gen (2020), regular model |
 | Model identifier | KFONWI |
-| Device codename | onyx |
+| Upstream source codename | `onix` |
 | SoC | MediaTek MT8168 |
 | Architecture | ARM64 |
 | Original OS | Fire OS 7 / Android 9 |
-| Project goal | Test an Android 17 crDroid Treble GSI, only after compatibility checks |
+| Android 17 hardware baseline | LineageOS 24.0 public device tree |
 
-## This is not yet a device tree
+## Real upstream device source
 
-No validated Onyx-specific `BoardConfig.mk`, product makefile, init scripts, fstab, SELinux policy, kernel source/config, vendor manifest, or proprietary vendor blob set is currently present in this repository. Those files must come from verified device sources or be developed and tested against the tablet. They must not be fabricated from another Fire model.
+The LineageOS device wiki lists KFONWI as supported by LineageOS 24.0 (Android 17). The upstream device tree is `LineageOS/android_device_amazon_onix`, with its shared MT8168 tree, MediaTek/Amazon hardware repositories and MT8168 kernel pinned in `manifests/onyx.xml`.
+
+This is a device-specific Android source lane. It is distinct from a generic Treble GSI. The device tree is maintained upstream for LineageOS; using it with crDroid is a port and must be built/tested before it can be considered supported.
+
+## Proprietary vendor files
+
+Amazon proprietary binaries are not committed here. After syncing the source, run the upstream extraction script against the exact tablet running a compatible build:
+
+```bash
+source build/envsetup.sh
+breakfast onix
+cd device/amazon/onix
+adb root
+./extract-files.py
+```
+
+Do not copy blobs from other Fire generations or unrelated MediaTek devices.
 
 ## Partition and installer warning
 
-The device has previously been observed to use a legacy, non-dynamic partition arrangement; DSU Sideloader reported that dynamic partitions are unsupported. Older partition observations included a dedicated system partition and vendor partition. Re-read the live partition table before any installation because layouts can vary with firmware and prior modifications.
+The device has previously been observed to use a legacy, non-dynamic partition arrangement; DSU Sideloader reported that dynamic partitions are unsupported. The upstream device configuration records boot, cache, recovery, system and vendor partition sizes, but live partition data must be re-read before installation because firmware and previous modifications can change the state.
 
-Do not use the Doze-off README's `reboot fastboot`, `delete-logical-partition`, `create-logical-partition`, or `vbmeta_system` sequence on Onyx unless the exact command is independently confirmed for this tablet. Never enable an updater install action based only on the existence of a downloadable `system.img`.
+Do not use generic GSI logical-partition commands on this tablet. Do not allow the updater to flash a raw `.img` until a device-specific recovery/bootloader install path, image size, integrity check and rollback method have been tested.
 
-## Required device bring-up evidence
+## Required validation before release
 
-- Exact current bootloader/fastboot mode and partition map.
-- Current boot, recovery, vendor and vbmeta images backed up.
-- Verified system image format, filesystem, size and partition capacity.
-- Vendor VNDK level and Treble compatibility report.
-- Kernel/vendor compatibility test results.
-- Working recovery-based installation path that can restore the previous system.
-- Boot, Wi-Fi, Bluetooth, audio, graphics, touch, storage, suspend/resume and SELinux test logs.
-
-Until these exist, this directory is documentation only and the build must not be advertised as Onyx-ready.
+- Clean crDroid 17.0 build succeeds using the pinned source manifest.
+- Generated package contents and partition targets are inspected.
+- Exact KFONWI partition map and image sizes are checked.
+- Recovery backup and restore are tested.
+- Boot, Wi-Fi, Bluetooth, audio, graphics, touch, storage, suspend/resume and SELinux are tested.
+- OTA/updater installation and rollback are tested before enabling updater installation.
