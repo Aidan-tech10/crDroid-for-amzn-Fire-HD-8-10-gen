@@ -1,28 +1,69 @@
-# Onyx crDroid GSI updater integration
+# crDroid for Amazon Fire HD 8 (10th Gen) — Onyx / KFONWI
 
-This repository contains an **integration scaffold** for adding a GitHub Releases-based updater entry to crDroid's Settings app for the Amazon Fire HD 8 10th Gen (Onyx).
+This repository is the project integration layer for a crDroid 17.0 (Android 17) port to the Amazon Fire HD 8 10th Gen. It also tracks the separately requested Doze-off TrebleDroid GSI updater integration.
 
-## Update source
+## Current build direction
 
-- Repository: [Doze-off/crdroid_gsi_treble](https://github.com/Doze-off/crdroid_gsi_treble)
-- Release API: `https://api.github.com/repos/Doze-off/crdroid_gsi_treble/releases`
+The primary, device-specific source lane uses crDroid's Android 17 manifest plus the public LineageOS 24.0 Onix hardware stack:
 
-## What is included
+- Device codename in upstream source: `onix` (the project has historically referred to it as Onyx).
+- Supported retail model: KFONWI.
+- SoC: MediaTek MT8168.
+- Device tree: `LineageOS/android_device_amazon_onix`.
+- Common tree, kernel, hardware dependencies: pinned in [manifests/onyx.xml](manifests/onyx.xml).
 
-- `GitHubGsiReleaseRepository.java`: queries GitHub Releases and parses release notes, assets, and SHA-256 digests when GitHub supplies them.
-- `OnyxSystemUpdaterFragment.java`: UI integration starting point for a System Updater screen.
-- `res/xml/onyx_system_updater.xml`: preference screen resource.
-- `AndroidManifest-permissions.xml`: manifest permission snippet.
-- `docs/INTEGRATION.md`: where the files belong and what remains to be implemented.
+The official LineageOS device wiki currently lists this model on Android 17 / LineageOS 24.0. This makes its device configuration a real, model-matched hardware starting point—not a guessed Fire tablet tree. It is still a LineageOS device tree being ported to crDroid; a successful clean crDroid build and device tests are required before calling the port functional.
 
-## Important status
+## Get the source
 
-This is **source scaffolding, not a finished updater and not a flashable ROM**. It has not been compiled against your exact crDroid Android 17 source checkout. The fragment is an integration starting point and may need API/import adjustments to match the Settings tree you build.
+On a Linux x86-64 build host with Android build dependencies and Google's `repo` tool installed:
 
-The release checker can discover and download release assets. It deliberately does **not** flash a raw `.img` file. Android recovery's OTA installer expects a recovery-compatible OTA package, not a raw GSI system image. A safe Onyx installation backend must be implemented and tested separately against the device's actual partition layout and boot/recovery workflow.
+```bash
+git clone https://github.com/Aidan-tech10/crDroid-for-amzn-Fire-HD-8-10-gen.git
+cd crDroid-for-amzn-Fire-HD-8-10-gen
+bash scripts/prepare-source.sh "$HOME/android/crdroid-onix"
+```
 
-Do not flash an asset just because it appears in the release list. Confirm that it is the correct A-only/ARM64 GSI variant for the device, and verify a trusted checksum or maintainer signature before installation. If a release has no published SHA-256 digest, the client reports that remote integrity metadata is unavailable rather than claiming verification.
+Extract proprietary files from the matching tablet after source sync:
 
-## Upstream context
+```bash
+cd "$HOME/android/crdroid-onix"
+source build/envsetup.sh
+breakfast onix
+cd device/amazon/onix
+adb root
+./extract-files.py
+```
 
-crDroid maintains its own Android 17 Settings and crDroid Settings repositories. This scaffold is intended to be adapted into the matching source tree, not copied blindly over upstream updater components.
+Then build:
+
+```bash
+cd "$HOME/android/crdroid-onix"
+source build/envsetup.sh
+brunch onix
+```
+
+Or run `bash scripts/build-onix.sh` from the Android source root after copying this project directory there or setting `ANDROID_BUILD_TOP`.
+
+## GSI lane
+
+The Doze-off GSI project remains the separate upstream reference:
+https://github.com/Doze-off/crdroid_gsi_treble
+
+A generic GSI is not the same thing as an Onyx-targeted ROM. The GSI build still needs a verified Android 17 TrebleDroid source/patch manifest and exact product configuration. The device-specific build lane above must not be described as a GSI.
+
+## Integrated updater
+
+The `src/`, `res/` and `integration/` files are still an updater integration scaffold. They query public GitHub releases but are not yet wired into crDroid Settings, compiled, or allowed to flash a raw system image. The installer backend remains disabled until a safe Onyx recovery/partition update method is implemented and tested.
+
+## Safety and status
+
+- This repository does not contain the multi-gigabyte Android source checkout.
+- Amazon proprietary blobs are not redistributed here; extract them from the device.
+- Do not use generic logical-partition GSI instructions on this Fire tablet.
+- Do not flash any build until it has passed build, recovery, partition-size, boot and hardware validation.
+- See [docs/UPSTREAMS.md](docs/UPSTREAMS.md), [device/onyx/README.md](device/onyx/README.md), and [docs/INTEGRATION.md](docs/INTEGRATION.md).
+
+## Validation
+
+Run `bash scripts/validate-project.sh` to validate the local manifest and shell syntax. GitHub Actions runs the same checks on pushes and pull requests. This is project validation, not an Android ROM build.
