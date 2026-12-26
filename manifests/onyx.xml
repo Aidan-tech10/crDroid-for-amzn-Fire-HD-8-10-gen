@@ -1,27 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-    <!--
-      Onyx / Onix (KFONWI) device support.
-      These projects exist on LineageOS lineage-24.0, the Android 17
-      source baseline used by crDroid 17.0.
-      The crDroid manifest's "github" remote resolves these names under GitHub.
-    -->
-    <project name="LineageOS/android_device_amazon_onix"
+    <!-- Android 17 / LineageOS 24.0 hardware baseline for KFONWI. -->
+    <remote name="lineage" fetch="https://github.com/LineageOS" />
+    <project name="android_device_amazon_onix"
+             remote="lineage"
              path="device/amazon/onix"
              revision="refs/heads/lineage-24.0" />
-    <project name="LineageOS/android_device_amazon_mt8168-common"
+    <project name="android_device_amazon_mt8168-common"
+             remote="lineage"
              path="device/amazon/mt8168-common"
              revision="refs/heads/lineage-24.0" />
-    <project name="LineageOS/android_device_mediatek_sepolicy_vndr"
+    <project name="android_device_mediatek_sepolicy_vndr"
+             remote="lineage"
              path="device/mediatek/sepolicy_vndr"
              revision="refs/heads/lineage-24.0" />
-    <project name="LineageOS/android_hardware_amazon"
+    <project name="android_hardware_amazon"
+             remote="lineage"
              path="hardware/amazon"
              revision="refs/heads/lineage-24.0" />
-    <project name="LineageOS/android_hardware_mediatek"
+    <project name="android_hardware_mediatek"
+             remote="lineage"
              path="hardware/mediatek"
              revision="refs/heads/lineage-24.0" />
-    <project name="LineageOS/android_kernel_amazon_mt8168"
+    <project name="android_kernel_amazon_mt8168"
+             remote="lineage"
              path="kernel/amazon/mt8168"
              revision="refs/heads/lineage-24.0" />
 </manifest>
