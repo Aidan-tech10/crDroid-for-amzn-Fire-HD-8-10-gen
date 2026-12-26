@@ -1,0 +1,12 @@
+# Android / Repo build output
+out/
+.cache/
+ccache/
+.repo/
+.repo_manifest.xml
+*.img
+*.img.xz
+*.zip
+*.apk
+*.aab
+*.log
