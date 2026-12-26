@@ -1,0 +1,16 @@
+name: Project validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Validate Onyx manifest and shell scripts
+        run: bash scripts/validate-project.sh
