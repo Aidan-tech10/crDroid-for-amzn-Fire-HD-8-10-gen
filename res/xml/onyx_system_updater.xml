@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <Preference
+        android:key="onyx_updater_status"
+        android:title="System updater"
+        android:summary="Checks Doze-off crDroid GSI releases." />
+    <Preference
+        android:key="onyx_updater_releases"
+        android:title="Available releases"
+        android:summary="View published releases and changelogs." />
+</PreferenceScreen>
