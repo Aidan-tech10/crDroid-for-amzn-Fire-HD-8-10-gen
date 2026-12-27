@@ -17,7 +17,7 @@ diff --git a/packages/apps/Settings/res/xml/system_dashboard_fragment.xml b/pack
 diff --git a/packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java b/packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java
 --- a/packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java
 +++ b/packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java
-@@ -207,5 +207,6 @@
+@@ -372,6 +372,7 @@
              StorageDashboardFragment.class.getName(),
              SystemDashboardFragment.class.getName(),
 +            "com.onyx.updater.OnyxSystemUpdaterFragment",
