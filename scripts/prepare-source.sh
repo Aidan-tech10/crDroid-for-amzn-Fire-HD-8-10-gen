@@ -6,6 +6,7 @@ PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 SOURCE_DIR="${1:-$HOME/android/crdroid-onix}"
 MANIFEST_URL="https://github.com/crdroidandroid/android.git"
 MANIFEST_BRANCH="17.0"
+SYNC_JOBS="${SYNC_JOBS:-2}"
 LOCAL_MANIFEST="$PROJECT_ROOT/manifests/onyx.xml"
 
 if ! command -v repo >/dev/null 2>&1; then
@@ -37,7 +38,7 @@ install -m 0644 "$LOCAL_MANIFEST" .repo/local_manifests/onyx.xml
 
 echo "Syncing crDroid 17.0 and the pinned Onyx device projects."
 echo "This resumes an interrupted sync and preserves already-downloaded projects."
-repo sync -c --no-clone-bundle --no-tags -j4
+repo sync -c --no-clone-bundle --no-tags -j"$SYNC_JOBS"
 
 cat <<'NEXT'
 Source sync complete.
