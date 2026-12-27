@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
     <!-- Exact upstream commits used as the initial Android 17 hardware baseline. -->
-    <remote name="lineage" fetch="https://github.com/LineageOS" />
-    <project name="android_device_amazon_onix" remote="lineage" path="device/amazon/onix" revision="7c31dc69f67c88d7bce92820b089bca68c3233bf" />
-    <project name="android_device_amazon_mt8168-common" remote="lineage" path="device/amazon/mt8168-common" revision="40ca453f3fc18157895c3978e2755b46dfb82f48" />
-    <project name="android_device_mediatek_sepolicy_vndr" remote="lineage" path="device/mediatek/sepolicy_vndr" revision="7768689a093f4559d17a3152e84311f1716237f1" />
-    <project name="android_hardware_amazon" remote="lineage" path="hardware/amazon" revision="2e958dfdea4fdefd6f43ecc56c5c170858845a7b" />
-    <project name="android_hardware_mediatek" remote="lineage" path="hardware/mediatek" revision="e8bc72c3c011a408fdb7be28dbf8c783e3cc1b62" />
-    <project name="android_kernel_amazon_mt8168" remote="lineage" path="kernel/amazon/mt8168" revision="400b03048be3b868fd5ce5f3ad6b0e291867366d" />
+    <remote name="github" fetch=".." />
+    <project name="LineageOS/android_device_amazon_onix" remote="github" path="device/amazon/onix" revision="7c31dc69f67c88d7bce92820b089bca68c3233bf" />
+    <project name="LineageOS/android_device_amazon_mt8168-common" remote="github" path="device/amazon/mt8168-common" revision="40ca453f3fc18157895c3978e2755b46dfb82f48" />
+    <project name="LineageOS/android_device_mediatek_sepolicy_vndr" remote="github" path="device/mediatek/sepolicy_vndr" revision="7768689a093f4559d17a3152e84311f1716237f1" />
+    <project name="LineageOS/android_hardware_amazon" remote="github" path="hardware/amazon" revision="2e958dfdea4fdefd6f43ecc56c5c170858845a7b" />
+    <project name="LineageOS/android_hardware_mediatek" remote="github" path="hardware/mediatek" revision="e8bc72c3c011a408fdb7be28dbf8c783e3cc1b62" />
+    <project name="LineageOS/android_kernel_amazon_mt8168" remote="github" path="kernel/amazon/mt8168" revision="400b03048be3b868fd5ce5f3ad6b0e291867366d" />
 </manifest>
