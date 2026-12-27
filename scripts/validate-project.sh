@@ -11,7 +11,8 @@ assert len(projects) == 6, f"expected 6 Onyx projects, got {len(projects)}"
 paths = [p.attrib["path"] for p in projects]
 assert len(paths) == len(set(paths)), "duplicate project path"
 for p in projects:
-    assert p.attrib.get("remote") == "lineage", p.attrib
+    assert p.attrib.get("remote") == "github", p.attrib
+    assert p.attrib.get("name", "").startswith("LineageOS/"), p.attrib
     assert re.fullmatch(r"[0-9a-f]{40}", p.attrib.get("revision", "")), p.attrib
 print(f"Validated {len(projects)} Onyx projects with immutable commit revisions.")
 PY
