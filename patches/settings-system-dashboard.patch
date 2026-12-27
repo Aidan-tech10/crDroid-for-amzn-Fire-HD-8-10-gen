@@ -1,0 +1,17 @@
+diff --git a/packages/apps/Settings/res/xml/system_dashboard_fragment.xml b/packages/apps/Settings/res/xml/system_dashboard_fragment.xml
+index 78c0934841215e06b81f3a674fba028a27fbc54e..0000000000000000000000000000000000000000 100644
+--- a/packages/apps/Settings/res/xml/system_dashboard_fragment.xml
++++ b/packages/apps/Settings/res/xml/system_dashboard_fragment.xml
+@@ -37,6 +37,13 @@
+             <intent android:action="android.settings.SYSTEM_UPDATE_SETTINGS"/>
+         </Preference>
++
++        <Preference
++            android:key="onyx_crdroid_gsi_updater"
++            android:title="crDroid GSI updater"
++            android:summary="Check Doze-off releases and download verified GSI images."
++            android:fragment="com.onyx.updater.OnyxSystemUpdaterFragment" />
++
+     </PreferenceCategory>
+ 
+     <PreferenceCategory
