@@ -20,5 +20,7 @@ bash -n "$ROOT/scripts/prepare-source.sh"
 bash -n "$ROOT/scripts/build-onix.sh"
 bash -n "$ROOT/scripts/build-systemimage.sh"
 bash -n "$ROOT/scripts/integrate-updater-settings.sh"
+bash -n "$ROOT/scripts/decompress-gsi.sh"
+python3 "$ROOT/scripts/test-updater-contract.py" "$ROOT"
 git apply --stat "$ROOT/patches/settings-system-dashboard.patch" >/dev/null
-echo "Shell syntax and Settings patch-format checks passed."
+echo "Shell syntax, updater contract, and Settings patch-format checks passed."
