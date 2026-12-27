@@ -1,69 +1,46 @@
-# crDroid for Amazon Fire HD 8 (10th Gen) — Onyx / KFONWI
+# crDroid for Amazon Fire HD 8 (10th Gen) — Onix / KFONWI
 
-This repository is the project integration layer for a crDroid 17.0 (Android 17) port to the Amazon Fire HD 8 10th Gen. It also tracks the separately requested Doze-off TrebleDroid GSI updater integration.
+This repository now includes a **standalone Android updater APK** for browsing and downloading existing Doze-off crDroid Treble GSI releases. The APK is designed to be installed on an existing Android ROM; it does not require building or replacing a system image.
 
-## Current build direction
+## Standalone updater APK
 
-The primary, device-specific source lane uses crDroid's Android 17 manifest plus the public LineageOS 24.0 Onix hardware stack:
+The app source is in `app/`. It runs as a normal installable Android app and:
 
-- Device codename in upstream source: `onix` (the project has historically referred to it as Onyx).
-- Supported retail model: KFONWI.
-- SoC: MediaTek MT8168.
-- Device tree: `LineageOS/android_device_amazon_onix`.
-- Common tree, kernel, hardware dependencies: pinned in [manifests/onyx.xml](manifests/onyx.xml).
+- Checks Doze-off's public GitHub Releases API.
+- Shows release notes, dates, and available image assets.
+- Classifies ARM64, A-only/A-B layout, GAPPS/microG/Vanilla flavor, and compressed image formats.
+- Warns when an asset is an A/B image rather than the Fire HD 8's A-only layout.
+- Downloads only from the expected Doze-off repository and verifies GitHub's SHA-256 digest and published byte count.
+- Preserves compressed downloads and never installs or flashes them.
 
-The official LineageOS device wiki currently lists this model on Android 17 / LineageOS 24.0. This makes its device configuration a real, model-matched hardware starting point—not a guessed Fire tablet tree. It is still a LineageOS device tree being ported to crDroid; a successful clean crDroid build and device tests are required before calling the port functional.
+GitHub Actions builds a debug APK and publishes it as the workflow artifact named `onix-crdroid-gsi-updater-debug`. Open the [Android APK build workflow](https://github.com/Aidan-tech10/crDroid-for-amzn-Fire-HD-8-10-gen/actions/workflows/android-apk.yml), open the latest successful run, and download that artifact.
 
-## Get the source
+To build locally with JDK 17, Android SDK Platform 35, and Gradle 8.9:
 
-On a Linux x86-64 build host with Android build dependencies and Google's `repo` tool installed:
+    gradle --no-daemon :app:assembleDebug
 
-```bash
-git clone https://github.com/Aidan-tech10/crDroid-for-amzn-Fire-HD-8-10-gen.git
-cd crDroid-for-amzn-Fire-HD-8-10-gen
-bash scripts/prepare-source.sh "$HOME/android/crdroid-onix"
-```
+The APK output is `app/build/outputs/apk/debug/app-debug.apk`.
 
-Extract proprietary files from the matching tablet after source sync:
+## Important KFONWI compatibility warning
 
-```bash
-cd "$HOME/android/crdroid-onix"
-source build/envsetup.sh
-breakfast onix
-cd device/amazon/onix
-adb root
-./extract-files.py
-```
+The Fire HD 8 10th Gen (KFONWI / Onix) uses an ARM64 A-only legacy partition layout. The latest Doze-off crDroid 13.1 Android 17 release currently publishes `arm64-ab` GAPPS and Vanilla assets. Those are A/B variants, not matching A-only assets for this tablet. The app labels this mismatch and does not call them installable.
 
-Then build:
+An ARM64 A-only filename would only be a *partition-layout candidate*, not proof that the GSI will boot or that hardware will work. Partition size, vendor/VNDK compatibility, boot image, AVB, filesystem, and rollback must be checked separately.
 
-```bash
-cd "$HOME/android/crdroid-onix"
-source build/envsetup.sh
-brunch onix
-```
+Compressed `.img.xz` and `.img.gz` downloads stay compressed. Use `scripts/decompress-gsi.sh` only to decompress a verified archive on a computer; that script does not flash or validate compatibility.
 
-Or run `bash scripts/build-onix.sh` from the Android source root after copying this project directory there or setting `ANDROID_BUILD_TOP`.
+## Optional Settings integration
 
-## GSI lane
+The repository also retains a crDroid Settings fragment integration under `src/com/onyx/updater/` and `patches/`. This requires rebuilding the Android Settings component as part of a crDroid source tree. It is not required for the standalone APK.
 
-The Doze-off GSI project remains the separate upstream reference:
-https://github.com/Doze-off/crdroid_gsi_treble
+From the Android source root:
 
-A generic GSI is not the same thing as an Onyx-targeted ROM. The GSI build still needs a verified Android 17 TrebleDroid source/patch manifest and exact product configuration. The device-specific build lane above must not be described as a GSI.
+    bash /path/to/crDroid-for-amzn-Fire-HD-8-10-gen/scripts/integrate-updater-settings.sh
 
-## Integrated updater
+## Device-specific build experiment
 
-The `src/`, `res/` and `integration/` files are still an updater integration scaffold. They query public GitHub releases but are not yet wired into crDroid Settings, compiled, or allowed to flash a raw system image. The installer backend remains disabled until a safe Onyx recovery/partition update method is implemented and tested.
-
-## Safety and status
-
-- This repository does not contain the multi-gigabyte Android source checkout.
-- Amazon proprietary blobs are not redistributed here; extract them from the device.
-- Do not use generic logical-partition GSI instructions on this Fire tablet.
-- Do not flash any build until it has passed build, recovery, partition-size, boot and hardware validation.
-- See [docs/UPSTREAMS.md](docs/UPSTREAMS.md), [device/onyx/README.md](device/onyx/README.md), and [docs/INTEGRATION.md](docs/INTEGRATION.md).
+Pinned Onix/MT8168 device-source references remain in `manifests/onyx.xml`. That older lane is not required to use the standalone updater and is not a completed or flashable ROM build.
 
 ## Validation
 
-Run `bash scripts/validate-project.sh` to validate the local manifest and shell syntax. GitHub Actions runs the same checks on pushes and pull requests. This is project validation, not an Android ROM build.
+GitHub Actions runs static updater/manifest checks and a separate Gradle APK build. CI does not certify a GSI or test it on KFONWI. Do not flash anything from this repository until the exact image and recovery/rollback path are validated.

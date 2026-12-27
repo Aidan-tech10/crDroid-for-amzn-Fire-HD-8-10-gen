@@ -1,0 +1,26 @@
+diff --git a/packages/apps/Settings/res/xml/system_dashboard_fragment.xml b/packages/apps/Settings/res/xml/system_dashboard_fragment.xml
+--- a/packages/apps/Settings/res/xml/system_dashboard_fragment.xml
++++ b/packages/apps/Settings/res/xml/system_dashboard_fragment.xml
+@@ -42,5 +42,12 @@
+             <intent android:action="android.settings.SYSTEM_UPDATE_SETTINGS"/>
+         </Preference>
++
++        <Preference
++            android:key="onyx_crdroid_gsi_updater"
++            android:title="crDroid GSI updater"
++            android:summary="Check Doze-off releases and download verified GSI images."
++            android:fragment="com.onyx.updater.OnyxSystemUpdaterFragment" />
++
+     </PreferenceCategory>
+ 
+     <PreferenceCategory
+diff --git a/packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java b/packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java
+--- a/packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java
++++ b/packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java
+@@ -372,5 +372,6 @@
+             StorageDashboardFragment.class.getName(),
+             SystemDashboardFragment.class.getName(),
++            "com.onyx.updater.OnyxSystemUpdaterFragment",
+             NetworkDashboardFragment.class.getName(),
+             ConnectedDeviceDashboardFragment.class.getName(),
+             UsbDetailsFragment.class.getName(),

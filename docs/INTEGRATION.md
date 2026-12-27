@@ -1,34 +1,49 @@
-# Integrating the Onyx updater scaffold
+# Doze-off GitHub GSI updater integration
 
-Target upstream trees:
-- crDroid Android 17 Settings: https://github.com/crdroidandroid/android_packages_apps_Settings/tree/17.0
-- crDroid Settings extensions: https://github.com/crdroidandroid/android_packages_apps_crDroidSettings/tree/17.0
+## Preferred path: standalone APK (no system image rebuild)
 
-## Files
+The `app/` directory is a normal Android application. It can be installed on the existing LineageOS/crDroid system without rebuilding or replacing the system image. GitHub Actions builds a debug APK and uploads the artifact as `onix-crdroid-gsi-updater-debug`.
 
-| This repository | Purpose |
-| --- | --- |
-| `src/com/onyx/updater/GitHubGsiReleaseRepository.java` | GitHub Releases API parsing |
-| `src/com/onyx/updater/OnyxSystemUpdaterFragment.java` | Preference UI starting point |
-| `res/xml/onyx_system_updater.xml` | Preference resource |
-| `integration/AndroidManifest-permissions.xml` | INTERNET permission snippet |
+The app:
+- Reads up to 50 releases from the public Doze-off GitHub Releases API.
+- Shows release names, tags, dates, prerelease state, changelogs, and image assets.
+- Identifies common GSI filename metadata: ARM64, A-only vs A/B, GAPPS/microG/Vanilla, and compressed vs uncompressed format.
+- Highlights ARM64 A-only assets as *partition-layout candidates* for Onix. This is not proof of compatibility.
+- Downloads only assets hosted by the expected Doze-off repository over HTTPS.
+- Requires GitHub's asset-level SHA-256 digest and checks both the downloaded byte count and SHA-256.
+- Deletes incomplete or mismatched downloads and only finalizes a file after verification.
+- Saves files in app-scoped Downloads.
+- Does not install, flash, repartition, or reboot.
 
-## Required integration work
+Build locally with JDK 17, Gradle 8.9, and Android SDK Platform 35:
 
-1. Port the Java classes into the Settings module's actual source/resource layout.
-2. Add the INTERNET permission to the Settings app manifest.
-3. Register the fragment in the branch's Settings navigation/search/indexing structure so it appears under **Settings → System → System updater**.
-4. Adapt imports, preference APIs, threading/lifecycle behavior, and strings to the exact crDroid 17.0 branch.
-5. Add a proper release list/detail UI with asset selection, download progress, cancellation, and persistent notification handling.
-6. Download to app-private storage, enforce HTTPS, handle redirects safely, and compare the downloaded file's SHA-256 against the release's trusted published digest or maintainer signature.
-7. Add tests for malformed release JSON, missing digests, network errors, and incompatible assets.
+    gradle --no-daemon :app:assembleDebug
 
-## Installation backend is intentionally absent
+## Critical compatibility finding
 
-Do not call `RecoverySystem.installPackage()` with a raw `.img`: it expects a recovery-installable OTA package. Do not overwrite a mounted system partition from the running OS.
+The Fire HD 8 10th Gen (KFONWI / Onix) uses an ARM64, legacy A-only partition layout. The latest Doze-off release observed during implementation is **crDroid 13.1 / Android 17 QPR0**, published 2026-12-02. Its published assets are named:
 
-Before adding an install/reboot button, implement and validate an Onyx-specific recovery or bootloader handoff. Verify the exact partition map, image format, slot scheme, bootloader commands, and recovery behavior on the target tablet. The device has previously reported that it does not support dynamic partitions, so do not assume DSU or logical-partition flashing works.
+- `crDroid-13.1-GSI_treble_arm64-ab-GAPPS-20261202.img.xz`
+- `crDroid-13.1-GSI_treble_arm64-ab-VANILLA-20261202.img.xz`
 
-## Build and validation
+Both are marked `arm64-ab`, so neither is the matching A-only layout for this tablet. The app shows them as A/B mismatches. Older releases may use different filename conventions; unknown variants are reported as unknown, not guessed.
 
-This scaffold has not been compiled. Build it only after porting it into a complete crDroid Android 17 source tree and resolving the branch-specific Settings integration. A successful source build still does not establish that a GSI image is safe to flash on Onyx.
+Even a future ARM64 A-only asset is only a candidate. Before any installation work, verify the actual image's partition requirements, filesystem/image format, VNDK/vendor compatibility, kernel and boot configuration, AVB behavior, and a tested recovery/rollback path for the exact KFONWI.
+
+## Compressed assets
+
+The app downloads `.img.xz` and `.img.gz` assets *as compressed files*. It does not decompress them and does not treat the compressed archive as a flashable `.img`. The host-side `scripts/decompress-gsi.sh` helper decompresses a verified archive to a new file, preserves the original archive, and never flashes. Decompression still does not establish device compatibility.
+
+## Optional Settings integration
+
+The repository also contains a Settings fragment implementation under `src/com/onyx/updater/`. To integrate it into a full crDroid Android 17 source tree, run:
+
+    bash /path/to/crDroid-for-amzn-Fire-HD-8-10-gen/scripts/integrate-updater-settings.sh
+
+Or set `ANDROID_BUILD_TOP`. The script copies all updater Java sources into `packages/apps/Settings/src/com/onyx/updater` and applies the Settings dashboard/gateway patch. It checks for INTERNET permission and dry-runs the patch before applying it.
+
+This Settings integration requires a full Android source tree and a rebuilt Settings app; it is not required for the standalone APK.
+
+## Validation limits
+
+GitHub Actions checks project structure, shell syntax, updater metadata rules, patch format, and compiles the standalone APK. It does not compile the Settings fragment against the complete crDroid 17 Settings tree, build Android, validate the downloaded image, or test it on KFONWI hardware. Those remain required before calling this a working device installer.

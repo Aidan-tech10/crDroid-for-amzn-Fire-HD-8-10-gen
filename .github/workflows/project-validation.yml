@@ -1,7 +1,7 @@
 name: Project validation
 on:
   push:
-    branches: [main]
+    branches: [main, 'updater/**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -12,5 +12,5 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Validate Onyx manifest and shell scripts
+      - name: Validate Onix manifest, updater, and shell scripts
         run: bash scripts/validate-project.sh
