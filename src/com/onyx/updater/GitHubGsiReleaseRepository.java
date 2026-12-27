@@ -3,138 +3,88 @@ package com.onyx.updater;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
-/**
- * Minimal GitHub Releases API client for the Onyx updater integration.
- *
- * This class only discovers release metadata. It does not install or flash
- * downloaded system images. Call it from a background executor, never the UI
- * thread. Adapt networking policy and error handling to the target Settings tree.
- */
+/** Read-only client for Doze-off's public GitHub Releases API. */
 public final class GitHubGsiReleaseRepository {
-    public static final String RELEASES_API =
-            "https://api.github.com/repos/Doze-off/crdroid_gsi_treble/releases";
-
-    private static final int CONNECT_TIMEOUT_MS = 15000;
-    private static final int READ_TIMEOUT_MS = 20000;
+    public static final String REPOSITORY = "https://github.com/Doze-off/crdroid_gsi_treble";
+    public static final String RELEASES_API = "https://api.github.com/repos/Doze-off/crdroid_gsi_treble/releases?per_page=50";
 
     public List<Release> fetchReleases() throws IOException, JSONException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(RELEASES_API).openConnection();
-        connection.setRequestMethod("GET");
-        connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
-        connection.setReadTimeout(READ_TIMEOUT_MS);
-        connection.setRequestProperty("Accept", "application/vnd.github+json");
-        connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-        connection.setRequestProperty("User-Agent", "Onyx-crDroid-System-Updater");
-
+        HttpURLConnection c = (HttpURLConnection) new URL(RELEASES_API).openConnection();
+        c.setRequestMethod("GET");
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(30000);
+        c.setRequestProperty("Accept", "application/vnd.github+json");
+        c.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+        c.setRequestProperty("User-Agent", "Onyx-crDroid-GSI-Updater");
         try {
-            int status = connection.getResponseCode();
-            InputStream stream = status >= 200 && status < 300
-                    ? connection.getInputStream() : connection.getErrorStream();
-            String body = readFully(stream);
-            if (status < 200 || status >= 300) {
-                throw new IOException("GitHub Releases API returned HTTP " + status + ": " + body);
-            }
+            int status = c.getResponseCode();
+            InputStream in = status >= 200 && status < 300 ? c.getInputStream() : c.getErrorStream();
+            String body = readFully(in);
+            if (status < 200 || status >= 300) throw new IOException("GitHub API HTTP " + status + ": " + body);
             return parseReleases(new JSONArray(body));
-        } finally {
-            connection.disconnect();
-        }
+        } finally { c.disconnect(); }
     }
 
-    private static List<Release> parseReleases(JSONArray json) throws JSONException {
-        List<Release> releases = new ArrayList<>();
-        for (int i = 0; i < json.length(); i++) {
-            JSONObject item = json.getJSONObject(i);
+    static List<Release> parseReleases(JSONArray json) throws JSONException {
+        List<Release> out = new ArrayList<>();
+        for (int i=0; i<json.length(); i++) {
+            JSONObject item=json.getJSONObject(i);
             if (item.optBoolean("draft", false)) continue;
-
-            JSONArray assetJson = item.optJSONArray("assets");
-            List<Asset> assets = new ArrayList<>();
-            if (assetJson != null) {
-                for (int j = 0; j < assetJson.length(); j++) {
-                    JSONObject asset = assetJson.getJSONObject(j);
-                    String url = asset.optString("browser_download_url", "");
-                    if (url.isEmpty()) continue;
-                    assets.add(new Asset(
-                            asset.optString("name", "download"),
-                            url,
-                            asset.optLong("size", -1L),
-                            asset.optString("digest", "")
-                    ));
-                }
+            List<Asset> assets=new ArrayList<>();
+            JSONArray arr=item.optJSONArray("assets");
+            if (arr!=null) for (int j=0;j<arr.length();j++) {
+                JSONObject a=arr.getJSONObject(j);
+                String url=a.optString("browser_download_url","");
+                String name=a.optString("name","");
+                if (!url.startsWith("https://github.com/Doze-off/crdroid_gsi_treble/") || !isImage(name)) continue;
+                assets.add(new Asset(name,url,a.optLong("size",-1),a.optString("digest","")));
             }
-
-            releases.add(new Release(
-                    item.optString("tag_name", ""),
-                    item.optString("name", item.optString("tag_name", "Release")),
-                    item.optString("published_at", ""),
-                    item.optString("body", ""),
-                    item.optBoolean("prerelease", false),
-                    item.optString("html_url", ""),
-                    assets
-            ));
+            out.add(new Release(item.optString("tag_name",""),
+                    item.optString("name",item.optString("tag_name","Release")),
+                    item.optString("published_at",item.optString("created_at","")),
+                    item.optString("body",""),item.optBoolean("prerelease",false),
+                    item.optString("html_url",REPOSITORY),assets));
         }
-        return Collections.unmodifiableList(releases);
+        return Collections.unmodifiableList(out);
     }
 
-    private static String readFully(InputStream input) throws IOException {
-        if (input == null) return "";
-        StringBuilder result = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(input, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) result.append(line).append('\n');
+    private static boolean isImage(String n) {
+        String s=n.toLowerCase(Locale.ROOT);
+        return s.endsWith(".img") || s.endsWith(".img.xz") || s.endsWith(".img.gz");
+    }
+    private static String readFully(InputStream in) throws IOException {
+        if(in==null)return "";
+        StringBuilder b=new StringBuilder();
+        try(BufferedReader r=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))){
+            String line; while((line=r.readLine())!=null)b.append(line).append('\n');
         }
-        return result.toString();
+        return b.toString();
     }
 
     public static final class Release {
-        public final String tag;
-        public final String title;
-        public final String publishedAt;
-        public final String changelog;
+        public final String tag,title,publishedAt,changelog,pageUrl;
         public final boolean prerelease;
-        public final String pageUrl;
         public final List<Asset> assets;
-
-        Release(String tag, String title, String publishedAt, String changelog,
-                boolean prerelease, String pageUrl, List<Asset> assets) {
-            this.tag = tag;
-            this.title = title;
-            this.publishedAt = publishedAt;
-            this.changelog = changelog;
-            this.prerelease = prerelease;
-            this.pageUrl = pageUrl;
-            this.assets = Collections.unmodifiableList(new ArrayList<>(assets));
+        Release(String t,String n,String d,String c,boolean p,String u,List<Asset> a) {
+            tag=t; title=n; publishedAt=d; changelog=c; prerelease=p; pageUrl=u;
+            assets=Collections.unmodifiableList(new ArrayList<>(a));
         }
     }
-
     public static final class Asset {
-        public final String name;
-        public final String downloadUrl;
+        public final String name,downloadUrl,digest;
         public final long sizeBytes;
-        /** GitHub's digest field, e.g. sha256:<hex>; empty means no published digest. */
-        public final String digest;
-
-        Asset(String name, String downloadUrl, long sizeBytes, String digest) {
-            this.name = name;
-            this.downloadUrl = downloadUrl;
-            this.sizeBytes = sizeBytes;
-            this.digest = digest;
+        Asset(String n,String u,long s,String d){name=n;downloadUrl=u;sizeBytes=s;digest=d==null?"":d;}
+        public String sha256() {
+            if(digest.startsWith("sha256:") && digest.length()==71)
+                return digest.substring(7).toLowerCase(Locale.ROOT);
+            return "";
         }
-
-        public boolean hasPublishedSha256() {
-            return digest != null && digest.startsWith("sha256:") && digest.length() == 71;
-        }
+        public boolean hasTrustedSha256(){return sha256().matches("[0-9a-f]{64}");}
     }
 }
