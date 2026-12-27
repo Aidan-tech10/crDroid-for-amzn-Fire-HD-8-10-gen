@@ -1,0 +1,120 @@
+# Builds system.img for crDroid 17.0 on the Fire HD 8 10th Gen (onix / KFONWI).
+#
+# Needs a self-hosted runner with the extra label "android-build":
+#   - Linux x86-64 with the Android build dependencies, git, git-lfs, python3
+#     and Google's `repo` tool
+#   - git user.name and user.email set for the runner's user
+#   - about 300 GB of free disk and plenty of RAM (GitHub-hosted runners are too small)
+#
+# Optional repository variables (Settings > Secrets and variables > Actions):
+#   SOURCE_DIR  Android source tree (default: ~/android/crdroid-onix)
+#   VENDOR_DIR  blobs extracted from your tablet, laid out like vendor/amazon/
+#               (contains onix/BoardConfigVendor.mk; default: ~/android/vendor-amazon)
+#
+# The first run syncs the source. If the blobs are not there yet, it stops after
+# the sync: run extract-files.py with the tablet connected, then run it again.
+
+name: Build system image
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: Build variant
+        type: choice
+        options: [userdebug, user, eng]
+        default: userdebug
+      upload_image:
+        description: Upload system.img as an artifact (may contain Amazon proprietary files)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build
+  cancel-in-progress: false
+
+jobs:
+  systemimage:
+    runs-on: [self-hosted, linux, x64, android-build]
+    timeout-minutes: 1440
+    env:
+      CFG_SOURCE_DIR: ${{ vars.SOURCE_DIR }}
+      CFG_VENDOR_DIR: ${{ vars.VENDOR_DIR }}
+      VARIANT: ${{ inputs.variant }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the runner
+        run: |
+          for tool in git git-lfs python3 repo; do
+            command -v "$tool" >/dev/null || { echo "::error::$tool is not installed"; exit 1; }
+          done
+          git config --get user.name >/dev/null && git config --get user.email >/dev/null ||
+            { echo "::error::Set git user.name and user.email for the runner user"; exit 1; }
+          echo "SOURCE_DIR=${CFG_SOURCE_DIR:-$HOME/android/crdroid-onix}" >> "$GITHUB_ENV"
+          echo "VENDOR_DIR=${CFG_VENDOR_DIR:-$HOME/android/vendor-amazon}" >> "$GITHUB_ENV"
+
+      - name: Validate project
+        run: bash scripts/validate-project.sh
+
+      - name: Sync source
+        run: |
+          if [ ! -e "$SOURCE_DIR/.repo" ]; then
+            mkdir -p "$SOURCE_DIR"
+            free_gb=$(df -BG --output=avail "$SOURCE_DIR" | tail -n 1 | tr -dc '0-9')
+            [ "$free_gb" -ge 300 ] ||
+              { echo "::error::Only ${free_gb} GB free; a first build needs about 300 GB"; exit 1; }
+            bash scripts/prepare-source.sh "$SOURCE_DIR"
+          else
+            mkdir -p "$SOURCE_DIR/.repo/local_manifests"
+            install -m 0644 manifests/onyx.xml "$SOURCE_DIR/.repo/local_manifests/onyx.xml"
+            cd "$SOURCE_DIR"
+            repo sync -c --no-clone-bundle --no-tags -j4
+          fi
+
+      - name: Add vendor blobs
+        run: |
+          if [ -d "$VENDOR_DIR" ]; then
+            mkdir -p "$SOURCE_DIR/vendor/amazon"
+            cp -a "$VENDOR_DIR/." "$SOURCE_DIR/vendor/amazon/"
+          fi
+          [ -f "$SOURCE_DIR/vendor/amazon/onix/BoardConfigVendor.mk" ] || {
+            echo "::error::Vendor blobs are missing. With the tablet connected, run 'adb root' and ./extract-files.py in $SOURCE_DIR/device/amazon/onix"
+            exit 1
+          }
+
+      - name: Build system image
+        run: |
+          cd "$SOURCE_DIR"
+          # Android's envsetup.sh is not safe under "set -e", so check each command.
+          set +e
+          source build/envsetup.sh
+          breakfast onix "$VARIANT" || exit 1
+          m systemimage || exit 1
+          image="$ANDROID_PRODUCT_OUT/system.img"
+          [ -f "$image" ] || { echo "::error::system.img not found at $image"; exit 1; }
+          sha256sum "$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          echo "Built \`$image\` ($VARIANT). Not validated for flashing." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Compress image
+        if: inputs.upload_image
+        run: |
+          gzip -c "$IMAGE" > "$RUNNER_TEMP/system.img.gz"
+          cd "$RUNNER_TEMP"
+          sha256sum system.img.gz > system.img.gz.sha256
+
+      - name: Upload image
+        if: inputs.upload_image
+        uses: actions/upload-artifact@v4
+        with:
+          name: crdroid-onix-systemimage-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/system.img.gz
+            ${{ runner.temp }}/system.img.gz.sha256
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
