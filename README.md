@@ -8,9 +8,15 @@ The device-specific source lane uses crDroid Android 17 with the public LineageO
 
 ## GitHub GSI updater
 
-The updater source is in src/com/onyx/updater/. It queries Doze-off's public Releases API, displays release notes and image assets, downloads eligible .img/.img.xz/.img.gz files, and verifies GitHub's published SHA-256 digest. Downloads go to app-scoped Downloads.
+The updater source is in src/com/onyx/updater/. It queries Doze-off's public Releases API, displays release notes and eligible image assets, downloads .img/.img.xz/.img.gz files, and verifies GitHub's published SHA-256 digest. Downloads go to app-scoped Downloads.
 
-Automatic installation is deliberately disabled. A raw GSI image is not a recovery OTA ZIP, and a safe Onix-specific flashing/rollback method has not been validated. The updater source must still be ported and registered in the crDroid 17 Settings navigation; this repository does not contain the full upstream Settings tree. See docs/INTEGRATION.md.
+To add the updater entry under Settings > System in a synced crDroid Android 17 source tree, run:
+
+    bash /path/to/crDroid-for-amzn-Fire-HD-8-10-gen/scripts/integrate-updater-settings.sh
+
+The integration script copies the updater sources into packages/apps/Settings, adds the System dashboard preference, and registers the fragment in SettingsGateway. See docs/INTEGRATION.md.
+
+Automatic installation is deliberately disabled. A raw GSI image is not a recovery OTA ZIP, and a safe Onix-specific flashing/rollback method has not been validated. This project does not claim a flashable updater or compiled ROM feature until the full Android build and device testing succeed.
 
 ## Source preparation
 
