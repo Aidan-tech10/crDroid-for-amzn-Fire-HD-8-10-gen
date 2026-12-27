@@ -1,8 +1,7 @@
 diff --git a/packages/apps/Settings/res/xml/system_dashboard_fragment.xml b/packages/apps/Settings/res/xml/system_dashboard_fragment.xml
-index 78c0934841215e06b81f3a674fba028a27fbc54e..0000000000000000000000000000000000000000 100644
 --- a/packages/apps/Settings/res/xml/system_dashboard_fragment.xml
 +++ b/packages/apps/Settings/res/xml/system_dashboard_fragment.xml
-@@ -37,6 +37,13 @@
+@@ -42,6 +42,13 @@
              <intent android:action="android.settings.SYSTEM_UPDATE_SETTINGS"/>
          </Preference>
 +
@@ -15,3 +14,13 @@ index 78c0934841215e06b81f3a674fba028a27fbc54e..00000000000000000000000000000000
      </PreferenceCategory>
  
      <PreferenceCategory
+diff --git a/packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java b/packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java
+--- a/packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java
++++ b/packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java
+@@ -207,6 +207,7 @@
+             StorageDashboardFragment.class.getName(),
+             SystemDashboardFragment.class.getName(),
++            "com.onyx.updater.OnyxSystemUpdaterFragment",
+             NetworkDashboardFragment.class.getName(),
+             ConnectedDeviceDashboardFragment.class.getName(),
+             UsbDetailsFragment.class.getName(),
