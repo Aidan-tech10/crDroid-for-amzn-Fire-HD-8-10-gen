@@ -301,6 +301,8 @@ public final class MainActivity extends Activity {
                     }
                     if (asset.size > 0 && done != asset.size)
                         throw new Exception("Downloaded byte count differs from GitHub asset size.");
+                    if (asset.size > 0 && done != asset.size)
+                        throw new Exception("Downloaded byte count differs from GitHub's published asset size.");
                     if (!hex(md.digest()).equals(aSha(asset.digest)))
                         throw new SecurityException("SHA-256 mismatch. File rejected.");
                     if (dest.exists() && !dest.delete()) throw new Exception("Cannot replace existing download.");
