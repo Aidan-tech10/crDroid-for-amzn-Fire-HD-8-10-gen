@@ -255,13 +255,14 @@ public final class MainActivity extends Activity {
         progress.setCancelable(false);
         progress.show();
         worker.execute(() -> {
+            File temp = null;
             try {
                 File base = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
                 if (base == null) base = new File(getFilesDir(), "downloads");
                 File dir = new File(base, "crdroid-gsi");
                 if (!dir.exists() && !dir.mkdirs()) throw new Exception("Cannot create download folder.");
                 String safe = asset.name.replaceAll("[^A-Za-z0-9._-]", "_");
-                File temp = new File(dir, safe + ".partial");
+                temp = new File(dir, safe + ".partial");
                 File dest = new File(dir, safe);
                 HttpURLConnection c = (HttpURLConnection) new URL(asset.url).openConnection();
                 try {
@@ -316,6 +317,7 @@ public final class MainActivity extends Activity {
                     c.disconnect();
                 }
             } catch (Exception e) {
+                if (temp != null && temp.exists()) temp.delete();
                 runOnUiThread(() -> {
                     progress.dismiss();
                     new AlertDialog.Builder(this).setTitle("Download failed")
