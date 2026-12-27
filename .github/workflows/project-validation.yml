@@ -1,7 +1,7 @@
 name: Project validation
 on:
   push:
-    branches: [main]
+    branches: [main, 'updater/**']
   pull_request:
   workflow_dispatch:
 permissions:
