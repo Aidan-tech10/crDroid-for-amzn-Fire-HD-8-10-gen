@@ -17,31 +17,40 @@ if [[ ! -f "$LOCAL_MANIFEST" ]]; then
   echo "ERROR: Onyx local manifest not found: $LOCAL_MANIFEST" >&2
   exit 1
 fi
-if [[ -e "$SOURCE_DIR/.repo" ]]; then
-  echo "ERROR: $SOURCE_DIR already contains a Repo checkout." >&2
-  echo "This script will not overwrite or reinitialize an existing tree." >&2
-  echo "Copy manifests/onyx.xml to .repo/local_manifests/onyx.xml there, then run repo sync." >&2
-  exit 2
-fi
 
 mkdir -p "$SOURCE_DIR"
 cd "$SOURCE_DIR"
-repo init -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH" --git-lfs --no-clone-bundle
+if [[ ! -d .repo ]]; then
+  echo "Initializing crDroid Android 17.0 source..."
+  repo init -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH" --git-lfs --no-clone-bundle
+elif [[ ! -f .repo/manifest.xml ]]; then
+  echo "ERROR: $SOURCE_DIR has a .repo directory but no .repo/manifest.xml." >&2
+  echo "This does not look like a completed Repo initialization; inspect it before continuing." >&2
+  exit 2
+else
+  echo "Reusing existing Repo checkout; not reinitializing or deleting source data."
+  echo "Expected manifest: $MANIFEST_URL, branch $MANIFEST_BRANCH."
+fi
+
 mkdir -p .repo/local_manifests
 install -m 0644 "$LOCAL_MANIFEST" .repo/local_manifests/onyx.xml
 
-echo "Syncing crDroid 17.0 and the verified Onyx device projects."
+echo "Syncing crDroid 17.0 and the pinned Onyx device projects."
+echo "This resumes an interrupted sync and preserves already-downloaded projects."
 repo sync -c --no-clone-bundle --no-tags -j4
 
 cat <<'NEXT'
 Source sync complete.
 
 Next, prepare proprietary vendor files from the tablet:
+  source build/envsetup.sh
+  breakfast onix
   cd device/amazon/onix
   adb root
   ./extract-files.py
 
 Then build:
+  cd to the Android source root
   source build/envsetup.sh
   brunch onix
 
