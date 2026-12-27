@@ -18,4 +18,6 @@ PY
 bash -n "$ROOT/scripts/prepare-source.sh"
 bash -n "$ROOT/scripts/build-onix.sh"
 bash -n "$ROOT/scripts/build-systemimage.sh"
-echo "Shell syntax checks passed."
+bash -n "$ROOT/scripts/integrate-updater-settings.sh"
+git apply --stat "$ROOT/patches/settings-system-dashboard.patch" >/dev/null
+echo "Shell syntax and Settings patch-format checks passed."
