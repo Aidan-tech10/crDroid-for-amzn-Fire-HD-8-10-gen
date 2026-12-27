@@ -12,20 +12,23 @@ if [[ ! -d "$SETTINGS_DIR" ]]; then
   exit 1
 fi
 
-mkdir -p "$SETTINGS_DIR/src/com/onyx/updater"
-cp "$PROJECT_DIR/src/com/onyx/updater/GitHubGsiReleaseRepository.java" "$SETTINGS_DIR/src/com/onyx/updater/"
-cp "$PROJECT_DIR/src/com/onyx/updater/GsiAssetDownloader.java" "$SETTINGS_DIR/src/com/onyx/updater/"
-cp "$PROJECT_DIR/src/com/onyx/updater/OnyxSystemUpdaterFragment.java" "$SETTINGS_DIR/src/com/onyx/updater/"
-
 if ! grep -q 'android.permission.INTERNET' "$SETTINGS_DIR/AndroidManifest.xml"; then
   echo "ERROR: Settings manifest is missing INTERNET permission; add it before building." >&2
   exit 1
 fi
 
+if ! grep -q 'onyx_crdroid_gsi_updater' "$SETTINGS_DIR/res/xml/system_dashboard_fragment.xml"; then
+  patch --dry-run -p1 -d "$ANDROID_BUILD_TOP" < "$PATCH_FILE"
+fi
+
+mkdir -p "$SETTINGS_DIR/src/com/onyx/updater"
+cp "$PROJECT_DIR/src/com/onyx/updater/GitHubGsiReleaseRepository.java" "$SETTINGS_DIR/src/com/onyx/updater/"
+cp "$PROJECT_DIR/src/com/onyx/updater/GsiAssetDownloader.java" "$SETTINGS_DIR/src/com/onyx/updater/"
+cp "$PROJECT_DIR/src/com/onyx/updater/OnyxSystemUpdaterFragment.java" "$SETTINGS_DIR/src/com/onyx/updater/"
+
 if grep -q 'onyx_crdroid_gsi_updater' "$SETTINGS_DIR/res/xml/system_dashboard_fragment.xml"; then
   echo "Updater preference already exists; source files refreshed."
 else
-  patch --dry-run -p1 -d "$ANDROID_BUILD_TOP" < "$PATCH_FILE"
   patch -p1 -d "$ANDROID_BUILD_TOP" < "$PATCH_FILE"
 fi
 
