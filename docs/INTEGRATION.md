@@ -8,6 +8,17 @@
 - Downloads over HTTPS into app-scoped Downloads and reports progress.
 - Requires GitHub's asset-level SHA-256 digest. Missing or mismatched digests cause the download to be rejected.
 - Deletes incomplete downloads and only finalizes a file after verification.
+- Provides an integration script and patch to add the updater entry under Settings > System in the crDroid Android 17 Settings tree.
+
+## Integrate into the Android source tree
+
+From the Android source root, run:
+
+    bash /path/to/crDroid-for-amzn-Fire-HD-8-10-gen/scripts/integrate-updater-settings.sh
+
+Or set ANDROID_BUILD_TOP to the source root. The script copies the Java sources into packages/apps/Settings/src/com/onyx/updater and applies the System dashboard preference patch. It checks that the Settings manifest already has INTERNET permission before proceeding.
+
+The patch is based on the crDroid Settings 17.0 system_dashboard_fragment.xml layout. Review the patch output if your checked-out Settings tree has diverged. The integration script is safe to re-run: it refreshes source files and avoids inserting the preference twice.
 
 ## Automatic installation is intentionally not implemented
 
@@ -17,17 +28,6 @@ No safe, tested GSI installation and rollback handoff has been established for t
 
 Before adding an installer, a maintainer must verify the exact image variant and partition sizes, re-check the live partition map and bootloader/recovery behavior, design a recoverable rollback procedure, and test it on a spare device.
 
-## Porting into crDroid Settings
-
-Copy these sources into the crDroid 17 Settings app:
-- src/com/onyx/updater/GitHubGsiReleaseRepository.java
-- src/com/onyx/updater/GsiAssetDownloader.java
-- src/com/onyx/updater/OnyxSystemUpdaterFragment.java
-
-Merge the INTERNET permission from integration/AndroidManifest-permissions.xml into the Settings manifest.
-
-Register OnyxSystemUpdaterFragment in the Settings System section, including the dashboard tile/provider and search indexing entries, using the exact navigation architecture of the checked-out crDroid 17.0 Settings tree. This repository does not vendor that upstream Settings source tree, so this branch does not claim the page is already reachable under Settings > System.
-
 ## Runtime/build requirements
 
-AndroidX Preference and AppCompat must be available. No storage permission is needed: files use app-scoped external Downloads with an internal fallback. The source has not yet been compiled against the full crDroid Settings tree or run on an Onix tablet.
+AndroidX Preference and AppCompat must be available. No storage permission is needed: files use app-scoped external Downloads with an internal fallback. The Settings manifest already includes INTERNET in the upstream crDroid Android 17 tree. The source has not yet been compiled against the full Android source tree or run on an Onix tablet.
