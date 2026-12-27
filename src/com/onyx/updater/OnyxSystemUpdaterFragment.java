@@ -106,7 +106,8 @@ public class OnyxSystemUpdaterFragment extends PreferenceFragmentCompat {
         ProgressDialog dialog=new ProgressDialog(requireContext());
         dialog.setTitle("Downloading "+asset.name); dialog.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
         dialog.setIndeterminate(true); dialog.setCancelable(false); dialog.show();
-        executor.execute(()->GsiAssetDownloader.download(requireContext(),asset,new GsiAssetDownloader.Callback(){
+        final android.content.Context appContext = requireContext().getApplicationContext();
+        executor.execute(()->GsiAssetDownloader.download(appContext,asset,new GsiAssetDownloader.Callback(){
             @Override public void onProgress(int percent,long done,long total){
                 main.post(()->{if(!isAdded())return;
                     if(percent>=0){dialog.setIndeterminate(false);dialog.setMax(100);dialog.setProgress(percent);}
