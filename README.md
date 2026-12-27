@@ -1,31 +1,31 @@
-# crDroid for Amazon Fire HD 8 (10th Gen) — Onyx / KFONWI
+# crDroid for Amazon Fire HD 8 (10th Gen) — Onix / KFONWI
 
-This repository tracks a device-specific crDroid 17.0 port and a separate Doze-off TrebleDroid GSI updater integration.
+This repository contains a Settings-integrated browser/downloader for existing Doze-off crDroid Treble GSI releases, plus an earlier device-specific source-port experiment. The current practical direction is to use existing GSI releases rather than compile a complete crDroid ROM.
 
-## Device build direction
+## GSI updater
 
-The device-specific source lane uses crDroid Android 17 with the public LineageOS 24.0 Onix hardware stack. Upstream codename: onix; retail model KFONWI; SoC MT8168. The pinned device, common, kernel, and hardware projects are listed in manifests/onyx.xml.
+The updater lives in `src/com/onyx/updater/`. It reads Doze-off's public GitHub Releases API, displays release notes and assets, classifies common image variants, downloads verified assets, and checks both GitHub's published SHA-256 digest and expected byte count.
 
-## GitHub GSI updater
+Upstream release repository: https://github.com/Doze-off/crdroid_gsi_treble
 
-The updater source is in src/com/onyx/updater/. It queries Doze-off's public Releases API, displays release notes and eligible image assets, downloads .img/.img.xz/.img.gz files, and verifies GitHub's published SHA-256 digest. Downloads go to app-scoped Downloads.
-
-To add the updater entry under Settings > System in a synced crDroid Android 17 source tree, run:
+Integrate into a synced crDroid Android 17 source tree:
 
     bash /path/to/crDroid-for-amzn-Fire-HD-8-10-gen/scripts/integrate-updater-settings.sh
 
-The integration script copies the updater sources into packages/apps/Settings, adds the System dashboard preference, and registers the fragment in SettingsGateway. See docs/INTEGRATION.md.
+The updater is download-only. It does not flash or install images.
 
-Automatic installation is deliberately disabled. A raw GSI image is not a recovery OTA ZIP, and a safe Onix-specific flashing/rollback method has not been validated. This project does not claim a flashable updater or compiled ROM feature until the full Android build and device testing succeed.
+## Important KFONWI compatibility warning
 
-## Source preparation
+The Fire HD 8 10th Gen (KFONWI / Onix) uses an ARM64 A-only legacy partition layout. The latest Doze-off crDroid 13.1 Android 17 release currently publishes `arm64-ab` GAPPS and Vanilla assets. Those are A/B variants, not matching A-only assets for this tablet. The app labels this mismatch and does not call them installable.
 
-On a Linux x86-64 host with Android build dependencies and Google's repo tool, clone this repository and run scripts/prepare-source.sh as documented in build/README.md. Extract proprietary blobs from the matching tablet after syncing, then build the Onix target.
+An ARM64 A-only filename would only be a *partition-layout candidate*, not proof that the GSI will boot or that hardware will work. Partition size, vendor/VNDK compatibility, boot image, AVB, filesystem, and rollback must be checked separately.
 
-## Separate GSI lane
+Compressed `.img.xz` and `.img.gz` downloads stay compressed. They are not flashable images until separately decompressed and inspected.
 
-Doze-off's generic GSI project is https://github.com/Doze-off/crdroid_gsi_treble. It is separate from the device-specific Onix ROM port. Do not infer compatibility merely because an image is arm64.
+## Device-specific build experiment
 
-## Validation and safety
+The repository retains pinned Onix/MT8168 device-source references in `manifests/onyx.xml`. That lane is not required to use the existing GSI updater and is not a completed or flashable ROM build.
 
-Run scripts/validate-project.sh for manifest and shell checks. GitHub Actions validation does not compile Android or certify a ROM. Do not flash any build until image format, partition requirements, recovery path, boot behavior, and hardware functions have been validated.
+## Validation
+
+Run `scripts/validate-project.sh`. CI does not compile Android Settings, build a ROM, certify a GSI, or test the tablet. Do not flash anything from this repository until the exact image and recovery/rollback path are validated.
