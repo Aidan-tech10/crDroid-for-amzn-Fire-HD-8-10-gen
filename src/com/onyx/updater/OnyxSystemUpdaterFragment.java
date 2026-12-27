@@ -1,6 +1,7 @@
 package com.onyx.updater;
 
 import android.app.ProgressDialog;
+import android.app.settings.SettingsEnums;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -12,7 +13,7 @@ import java.text.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-public class OnyxSystemUpdaterFragment extends PreferenceFragmentCompat {
+public class OnyxSystemUpdaterFragment extends com.android.settings.SettingsPreferenceFragment {
     private final ExecutorService executor=Executors.newSingleThreadExecutor();
     private final Handler main=new Handler(Looper.getMainLooper());
     private final GitHubGsiReleaseRepository repository=new GitHubGsiReleaseRepository();
@@ -141,5 +142,7 @@ public class OnyxSystemUpdaterFragment extends PreferenceFragmentCompat {
         catch(ParseException e){return value;}
     }
     private static String message(Exception e){return e.getMessage()==null?e.getClass().getSimpleName():e.getMessage();}
+    @Override public int getMetricsCategory(){return SettingsEnums.SETTINGS_SYSTEM_CATEGORY;}
+    @Override public int getHelpResource(){return 0;}
     @Override public void onDestroy(){executor.shutdownNow();super.onDestroy();}
 }
