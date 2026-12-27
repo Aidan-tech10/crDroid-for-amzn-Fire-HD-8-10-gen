@@ -143,6 +143,5 @@ public class OnyxSystemUpdaterFragment extends com.android.settings.SettingsPref
     }
     private static String message(Exception e){return e.getMessage()==null?e.getClass().getSimpleName():e.getMessage();}
     @Override public int getMetricsCategory(){return SettingsEnums.SETTINGS_SYSTEM_CATEGORY;}
-    @Override public int getHelpResource(){return 0;}
     @Override public void onDestroy(){executor.shutdownNow();super.onDestroy();}
 }
