@@ -43,14 +43,16 @@ public final class GsiAssetDownloader {
             long total=c.getContentLengthLong(),done=0;
             MessageDigest md=MessageDigest.getInstance("SHA-256");
             byte[] buf=new byte[131072];
-            try(InputStream in=c.getInputStream();FileOutputStream out=new FileOutputStream(temp)){
-                int n; while((n=in.read(buf))!=-1){
+            try(InputStream in=c.getInputStream();FileOutputStream out=new FileOutputStream(temp)) {
+                int n; while((n=in.read(buf))!=-1) {
                     if(Thread.currentThread().isInterrupted())throw new InterruptedException("Download cancelled.");
                     out.write(buf,0,n); md.update(buf,0,n); done+=n;
                     cb.onProgress(total>0?(int)Math.min(99,done*100/total):-1,done,total);
                 }
                 out.getFD().sync();
             }
+            if(asset.sizeBytes>0 && done!=asset.sizeBytes)
+                throw new IOException("Downloaded byte count does not match GitHub's published asset size.");
             String actual=hex(md.digest());
             if(!actual.equals(asset.sha256()))throw new SecurityException("SHA-256 mismatch; file rejected.");
             if(dest.exists()&&!dest.delete())throw new IOException("Cannot replace old download.");
@@ -61,7 +63,7 @@ public final class GsiAssetDownloader {
             cb.onError(e);
         } finally {if(c!=null)c.disconnect();}
     }
-    private static String hex(byte[] bytes){
+    private static String hex(byte[] bytes) {
         StringBuilder b=new StringBuilder();
         for(byte v:bytes)b.append(String.format(Locale.US,"%02x",v&255));
         return b.toString();
