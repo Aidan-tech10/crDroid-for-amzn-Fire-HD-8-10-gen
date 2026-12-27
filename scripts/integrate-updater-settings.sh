@@ -22,9 +22,7 @@ if ! grep -q 'onyx_crdroid_gsi_updater' "$SETTINGS_DIR/res/xml/system_dashboard_
 fi
 
 mkdir -p "$SETTINGS_DIR/src/com/onyx/updater"
-cp "$PROJECT_DIR/src/com/onyx/updater/GitHubGsiReleaseRepository.java" "$SETTINGS_DIR/src/com/onyx/updater/"
-cp "$PROJECT_DIR/src/com/onyx/updater/GsiAssetDownloader.java" "$SETTINGS_DIR/src/com/onyx/updater/"
-cp "$PROJECT_DIR/src/com/onyx/updater/OnyxSystemUpdaterFragment.java" "$SETTINGS_DIR/src/com/onyx/updater/"
+cp "$PROJECT_DIR"/src/com/onyx/updater/*.java "$SETTINGS_DIR/src/com/onyx/updater/"
 
 if grep -q 'onyx_crdroid_gsi_updater' "$SETTINGS_DIR/res/xml/system_dashboard_fragment.xml"; then
   echo "Updater preference already exists; source files refreshed."
@@ -33,4 +31,5 @@ else
 fi
 
 echo "Updater source and Settings > System preference integrated."
+echo "Updater classifies image variants but does not certify GSI compatibility."
 echo "Automatic flashing remains disabled by design."
